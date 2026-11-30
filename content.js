@@ -1,4 +1,4 @@
-/* content.js — diterbitkan dari admin.html pada 30/11/2026, 12.31.14.
+/* content.js — diterbitkan dari admin.html pada 30/11/2026, 13.22.37.
    Boleh diedit manual, tetapi lebih aman lewat admin.html. */
 window.SITE_CONTENT = {
   "site": {
@@ -273,13 +273,19 @@ window.SITE_CONTENT = {
       "whatsappLabel": "Chat via WhatsApp",
       "whatsappMessage": "Halo Mulya, saya menemukan portofolio Anda dan ingin berdiskusi.",
       "showEmail": false,
-      "email": "",
+      "email": "muljay016@gmail.com",
       "socials": [
         {
           "platform": "linkedin",
           "label": "LinkedIn",
-          "url": "",
-          "display": ""
+          "url": "www.linkedin.com/in/mulya-jaya-16aaa5399",
+          "display": "Chat Via Linkedin"
+        },
+        {
+          "platform": "instagram",
+          "label": "Instagram",
+          "url": " https://www.instagram.com/mul_jay016?bqrl=a2R3a3NvaHJkMW4w&utm_source=qr",
+          "display": "Chat Via Instagram"
         }
       ],
       "form": {
