@@ -1,4 +1,4 @@
-/* content.js — diterbitkan dari admin.html pada 30/11/2026, 13.22.37.
+/* content.js — diterbitkan dari admin.html pada 30/11/2026, 13.24.42.
    Boleh diedit manual, tetapi lebih aman lewat admin.html. */
 window.SITE_CONTENT = {
   "site": {
