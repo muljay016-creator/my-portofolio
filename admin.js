@@ -39,6 +39,7 @@
     ['calendar', 'Kalender'], ['star', 'Bintang'], ['message-circle', 'Pesan']];
   var OPT_PLAT = [['linkedin', 'LinkedIn'], ['instagram', 'Instagram'], ['github', 'GitHub'], ['youtube', 'YouTube'], ['facebook', 'Facebook'],
     ['twitter', 'X / Twitter'], ['send', 'Telegram'], ['globe', 'Website'], ['link', 'Tautan lain']];
+  var PAL = [['blue', 'Biru', '#3867f0', '#101828'], ['emerald', 'Hijau Zamrud + Emas', '#0b7a5a', '#c9a227'], ['navygold', 'Navy + Emas', '#1f3a6e', '#c9a227'], ['purple', 'Ungu', '#7c3aed', '#1a1033']];
   var OPT_TONE = [['auto', 'Otomatis (selang-seling)'], ['plain', 'Abu muda'], ['white', 'Putih']];
   function F(t, k, l, o) { return Object.assign({ t: t, k: k, l: l }, o || {}); }
   var T = F.bind(null, 'text'), A = F.bind(null, 'area'), B = F.bind(null, 'bool'), N = F.bind(null, 'num'),
@@ -65,6 +66,18 @@
     B('hero.showPhoto', 'Tampilkan foto profil (nonaktif = monogram huruf)'),
     IMG('hero.photo', 'Foto profil', { help: 'Rasio sekitar 4:5 paling pas. Foto otomatis diperkecil.' }), T('hero.photoAlt', 'Teks alternatif foto')
   ];
+  var LOOK1 = [
+    F('palette', 'site.palette', 'Preset warna (satu klik)'),
+    S('site.pattern', 'Pola arabesque di latar hero', [['off', 'Mati'], ['soft', 'Halus (disarankan)'], ['medium', 'Sedang']], { help: 'Pola geometris Islami yang sangat tipis; warnanya mengikuti preset warna.' })
+  ];
+  var LOOK2 = [
+    B('fx.enabled', 'Aktifkan animasi', { def: true }),
+    B('fx.intro', 'Urutan masuk di hero (nama → jabatan → tombol)', { def: true }),
+    B('fx.timeline', 'Garis timeline "tergambar" mengikuti scroll', { def: true }),
+    B('fx.progress', 'Progress bar tipis di atas halaman', { def: true }),
+    B('fx.countup', 'Hitung naik angka pada statistik', { def: true }),
+    B('fx.themeFade', 'Transisi halus saat ganti tema terang/gelap', { def: true })
+  ];
   var CV = [
     PDF('cv.file', 'File CV (PDF)', { help: 'Kosong = tombol "Download CV" hanya menampilkan notifikasi. Isi untuk mengaktifkan unduhan.' }),
     T('cv.missingTitle', 'Judul notifikasi (jika CV kosong)'), T('cv.missingText', 'Isi notifikasi')
@@ -77,6 +90,8 @@
       L('biodata', 'Baris biodata', [S('icon', 'Ikon', OPT_ICON), T('label', 'Label'), T('value', 'Isi'), T('href', 'Tautan (opsional)')],
         { title: 'label', blank: { icon: 'user', label: 'Label', value: 'Isi', href: '' } })
     ],
+    stats: [L('items', 'Angka statistik', [N('value', 'Angka (mis. 18 atau 4.5)'), T('prefix', 'Awalan (opsional, mis. Rp)'), T('suffix', 'Akhiran (mis. Juz, + tahun)'), T('label', 'Keterangan')],
+      { title: 'label', blank: { value: 10, prefix: '', suffix: '', label: 'Keterangan' } })],
     timeline: [
       S('icon', 'Ikon bawaan', OPT_ICON),
       L('items', 'Daftar entri', [T('period', 'Periode (mis. 2024–Sekarang)'), T('title', 'Judul / jabatan'), T('subtitle', 'Lembaga'),
@@ -117,8 +132,9 @@
     if (type !== 'skills' && type !== 'contact') a.push(S('tone', 'Warna latar', OPT_TONE));
     return a;
   }
-  var TYPE_LABEL = { about: 'Tentang', timeline: 'Linimasa', projects: 'Proyek', certificates: 'Sertifikat', skills: 'Skill', contact: 'Kontak', custom: 'Teks & kartu' };
+  var TYPE_LABEL = { about: 'Tentang', timeline: 'Linimasa', projects: 'Proyek', certificates: 'Sertifikat', stats: 'Statistik', skills: 'Skill', contact: 'Kontak', custom: 'Teks & kartu' };
   var NEWSEC = {
+    stats: { navLabel: '', eyebrow: 'HIGHLIGHTS', title: 'Highlights', description: '', tone: 'auto', items: [{ value: 10, prefix: '', suffix: '', label: 'Keterangan' }] },
     timeline: { navLabel: 'Organisasi', icon: 'briefcase', eyebrow: 'ACTIVITY', title: 'Organisasi', description: '', tone: 'auto', items: [{ period: '2024', title: 'Judul', subtitle: 'Lembaga', desc: '' }] },
     projects: { navLabel: 'Projects', eyebrow: 'WORK', title: 'Projects', description: '', tone: 'auto', items: [] },
     certificates: { navLabel: 'Certificates', eyebrow: 'ACHIEVEMENTS', title: 'Certificates', description: '', tone: 'auto', items: [] },
@@ -151,10 +167,19 @@
   function renderField(f, obj, onc) {
     var v = getp(obj, f.k), id = 'f' + (++uid), w;
     if (f.t === 'bool') {
-      w = el('label', 'switch'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!v; var sp = el('span'); sp.textContent = f.l;
+      w = el('label', 'switch'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = v == null ? !!f.def : !!v; var sp = el('span'); sp.textContent = f.l;
       cb.onchange = function () { setp(obj, f.k, cb.checked); onc(false); }; w.appendChild(cb); w.appendChild(sp); return w;
     }
     if (f.t === 'list') return renderList(f, obj, onc);
+    if (f.t === 'palette') {
+      w = el('div', 'fld'); w.appendChild(el('span', 'lbl')).textContent = f.l; var g = el('div', 'pal-grid');
+      PAL.forEach(function (p) {
+        var b = el('button', 'pal' + ((v || 'blue') === p[0] ? ' on' : ''), '<i style="background:linear-gradient(135deg,' + p[2] + ' 50%,' + p[3] + ' 50%)"></i><span></span>');
+        b.type = 'button'; b.lastChild.textContent = p[1];
+        b.onclick = function () { setp(obj, f.k, p[0]); [].forEach.call(g.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); onc(false); };
+        g.appendChild(b);
+      }); w.appendChild(g); return w;
+    }
     w = el('div', 'fld'); var lab = el('label'); lab.textContent = f.l; lab.htmlFor = id; w.appendChild(lab);
     var inp;
     if (f.t === 'area' || f.t === 'strs') {
@@ -220,10 +245,10 @@
       var b = el('button', 'tab' + (tab === id ? ' on' : '') + (off ? ' off' : ''), I(icon, 17) + '<span></span>'); b.type = 'button';
       b.lastChild.textContent = label; b.onclick = function () { go(id); }; nav.appendChild(b);
     }
-    add('site', 'settings', 'Situs & Menu'); add('hero', 'sparkles', 'Beranda (Hero)'); add('cv', 'file-text', 'CV'); add('layout', 'layers', 'Susunan Halaman');
+    add('site', 'settings', 'Situs & Menu'); add('hero', 'sparkles', 'Beranda (Hero)'); add('look', 'star', 'Tampilan & Animasi'); add('cv', 'file-text', 'CV'); add('layout', 'layers', 'Susunan Halaman');
     nav.appendChild(el('div', 'sep', 'Section'));
     C.sections.forEach(function (s) {
-      add('sec:' + s.id, { about: 'user', timeline: 'briefcase', projects: 'folder', certificates: 'award', skills: 'check', contact: 'message-circle', custom: 'file-text' }[s.type] || 'file-text',
+      add('sec:' + s.id, { about: 'user', timeline: 'briefcase', projects: 'folder', certificates: 'award', stats: 'star', skills: 'check', contact: 'message-circle', custom: 'file-text' }[s.type] || 'file-text',
         s.title || s.navLabel || s.headingLine1 || TYPE_LABEL[s.type], s.enabled === false);
     });
   }
@@ -278,6 +303,11 @@
     var ed = $('editor'), top = ed.scrollTop; ed.innerHTML = '';
     if (tab === 'site') { pageHead(ed, 'Situs & Menu', 'Identitas situs, tema, footer, dan label tombol menu.'); ed.appendChild(card(SITE, C)); }
     else if (tab === 'hero') { pageHead(ed, 'Beranda (Hero)', 'Bagian pertama yang dilihat pengunjung.'); ed.appendChild(card(HERO, C)); }
+    else if (tab === 'look') {
+      pageHead(ed, 'Tampilan & Animasi', 'Warna, pola latar, dan animasi. Perubahan langsung terlihat di pratinjau.');
+      ed.appendChild(card(LOOK1, C)); ed.appendChild(card(LOOK2, C));
+      ed.appendChild(el('p', 'help', 'Semua animasi otomatis mati bagi pengunjung yang mengaktifkan pengaturan "reduce motion" di perangkatnya. Pratinjau di panel ini mengikuti pengaturan perangkat Anda sendiri.'));
+    }
     else if (tab === 'cv') { pageHead(ed, 'CV', 'Tombol "Download CV" di Beranda.'); ed.appendChild(card(CV, C)); }
     else if (tab === 'layout') renderLayout(ed);
     else {

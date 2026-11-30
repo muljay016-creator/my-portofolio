@@ -2,7 +2,7 @@
    script.js — mesin tampilan portofolio (JavaScript murni, tanpa library)
    Membaca seluruh isi dari content.js (window.SITE_CONTENT) lalu membangun halaman.
    Interaksi: header saat scroll, menu aktif, menu mobile, mode gelap, CV, WhatsApp,
-   formulir kontak, dan pratinjau langsung dari admin.html.
+   formulir kontak, animasi (hero, timeline, progress, hitung naik, tema), dan pratinjau langsung dari admin.html.
    Tidak perlu diubah untuk mengganti isi — gunakan admin.html.
    ============================================================================= */
 (function () {
@@ -11,7 +11,8 @@
   var C = window.SITE_CONTENT || {};
   var isPreview = /[?&]preview=1/.test(location.search);
   var assets = {}; // hanya dipakai pratinjau admin (file yang baru diunggah)
-  var menuOpen = false, observer = null, toastTimer = null;
+  var menuOpen = false, observer = null, toastTimer = null, rendered = false, countObs = null, ticking = false, fadeT = null;
+  var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
   /* ---------- Helper ---------- */
   function I(n, s, w, c) { return window.mjIcon(n, s, w, c); }
@@ -21,6 +22,8 @@
   }
   function url(u) { u = String(u || '').trim(); return /^(javascript|data|vbscript):/i.test(u) ? '#' : esc(u); }
   function img(p) { p = String(p || '').trim(); return assets[p] ? esc(assets[p]) : (/^(javascript|data|vbscript):/i.test(p) ? '' : esc(p)); }
+  function R(i) { return ' data-r style="--i:' + i + '"'; }
+  function fmt(v, d) { return v.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function pad(n) { return String(n).padStart(2, '0'); }
   function paras(t) {
     return String(t || '').split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean)
@@ -131,7 +134,17 @@
       '<p class="section-index">' + pad(n) + ' / ' + esc(s.eyebrow) + '</p><h2>' + esc(s.headingLine1) + '<br /><span>' + esc(s.headingHighlight) +
       '</span></h2><p class="contact-text">' + esc(s.text) + '</p>' + form + '</div><div class="contact-links">' + links + '</div></div></div></section>';
   }
-  var RENDER = { about: rAbout, timeline: rTimeline, projects: rProjects, certificates: rCerts, skills: rSkills, contact: rContact, custom: rCustom };
+  function rStats(s, n, tone) {
+    return sec(s, tone, heading(s, n) + '<div class="stats-grid">' + (s.items || []).map(function (it) {
+      var v = Number(it.value) || 0, dec = (String(it.value).split('.')[1] || '').length;
+      var spoken = [it.prefix, fmt(v, dec), it.suffix, it.label].filter(Boolean).join(' ');
+      return '<article class="stat-card"><div class="stat-number" role="img" aria-label="' + esc(spoken) + '">' +
+        (it.prefix ? '<span class="stat-prefix">' + esc(it.prefix) + '</span>' : '') +
+        '<span class="stat-val" data-to="' + v + '" data-dec="' + dec + '">' + fmt(v, dec) + '</span>' +
+        (it.suffix ? '<span class="stat-suffix">' + esc(it.suffix) + '</span>' : '') + '</div><p class="stat-label">' + esc(it.label) + '</p></article>';
+    }).join('') + '</div>');
+  }
+  var RENDER = { stats: rStats, about: rAbout, timeline: rTimeline, projects: rProjects, certificates: rCerts, skills: rSkills, contact: rContact, custom: rCustom };
 
   /* ---------- Hero ---------- */
   function rHero(firstId, contactId) {
@@ -140,14 +153,14 @@
     var cvBtn = cv.file
       ? '<a class="button button-primary" href="' + url(cv.file) + '" download>' + I('download', 18) + ' ' + esc(H.primaryButtonLabel) + '</a>'
       : '<button class="button button-primary" type="button" data-cv-missing>' + I('download', 18) + ' ' + esc(H.primaryButtonLabel) + '</button>';
-    return '<section id="home" class="hero"><div class="container hero-grid"><div class="hero-copy">' +
-      (H.showAvailability !== false && H.availabilityText ? '<div class="availability"><span></span> ' + esc(H.availabilityText) + '</div>' : '') +
-      '<p class="hero-kicker">' + esc(H.kicker) + '</p><h1>' + esc(H.firstName) + ' <span>' + esc(H.lastName) + '</span></h1>' +
-      '<p class="hero-role">' + esc(H.roleLine1) + (H.roleLine2 ? '<br />' + esc(H.roleLine2) : '') + '</p><p class="hero-intro">' + esc(H.intro) + '</p>' +
-      '<div class="hero-actions">' + cvBtn + (contactId ? '<a class="button button-secondary" href="#' + esc(contactId) + '">' + esc(H.secondaryButtonLabel) +
+    return '<section id="home" class="hero" data-pattern="' + esc(S.pattern || 'soft') + '"><div class="hero-pattern" aria-hidden="true"><i></i></div><div class="container hero-grid"><div class="hero-copy">' +
+      (H.showAvailability !== false && H.availabilityText ? '<div class="availability"' + R(0) + '><span></span> ' + esc(H.availabilityText) + '</div>' : '') +
+      '<p class="hero-kicker"' + R(1) + '>' + esc(H.kicker) + '</p><h1' + R(2) + '>' + esc(H.firstName) + ' <span>' + esc(H.lastName) + '</span></h1>' +
+      '<p class="hero-role"' + R(3) + '>' + esc(H.roleLine1) + (H.roleLine2 ? '<br />' + esc(H.roleLine2) : '') + '</p><p class="hero-intro"' + R(4) + '>' + esc(H.intro) + '</p>' +
+      '<div class="hero-actions"' + R(5) + '>' + cvBtn + (contactId ? '<a class="button button-secondary" href="#' + esc(contactId) + '">' + esc(H.secondaryButtonLabel) +
         ' ' + I('arrow-up-right', 18) + '</a>' : '') + '</div>' +
-      (firstId ? '<a class="scroll-cue" href="#' + esc(firstId) + '"><span>' + I('arrow-down', 17) + '</span> ' + esc(H.scrollLabel) + '</a>' : '') +
-      '</div><div class="portrait-wrap" aria-label="' + esc(photo ? (H.photoAlt || brand) : brand + ' profile') + '">' +
+      (firstId ? '<a class="scroll-cue"' + R(6) + ' href="#' + esc(firstId) + '"><span>' + I('arrow-down', 17) + '</span> ' + esc(H.scrollLabel) + '</a>' : '') +
+      '</div><div class="portrait-wrap"' + R(3) + ' aria-label="' + esc(photo ? (H.photoAlt || brand) : brand + ' profile') + '">' +
       '<div class="portrait-accent portrait-accent-one"></div><div class="portrait-accent portrait-accent-two"></div><div class="portrait-card">' +
       '<div class="portrait-grid"></div>' + (photo ? '<img class="portrait-photo" src="' + img(H.photo) + '" alt="' + esc(H.photoAlt || brand) + '" />'
         : '<div class="monogram">' + esc(S.initials) + '</div>') +
@@ -204,6 +217,59 @@
 
     observe(secs.map(function (s) { return s.id; }));
     onScroll();
+    applyFx(!rendered);
+    if (!isPreview || !rendered) setupCount();
+    rendered = true;
+    updateFx();
+  }
+
+  /* ---------- Animasi (diatur dari admin: Tampilan & Animasi) ---------- */
+  function fxFlag(k) { var f = C.fx || {}; return f.enabled !== false && f[k] !== false && !reduce.matches; }
+  function applyFx(first) {
+    var h = document.documentElement;
+    h.setAttribute('data-palette', (C.site || {}).palette || 'blue');
+    h.classList.toggle('fx-intro', !!first && fxFlag('intro'));
+    h.classList.toggle('fx-timeline', fxFlag('timeline'));
+    h.classList.toggle('fx-progress', fxFlag('progress'));
+    h.classList.toggle('fx-theme', fxFlag('themeFade'));
+    if (first && fxFlag('intro')) window.setTimeout(function () { h.classList.remove('fx-intro'); }, 3000);
+  }
+  function updateFx() {
+    var bar = document.getElementById('scroll-progress');
+    if (bar && fxFlag('progress')) {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.setProperty('--p', max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    }
+    if (!fxFlag('timeline')) return;
+    var anchor = window.innerHeight * 0.62;
+    document.querySelectorAll('.timeline-item').forEach(function (it) {
+      var r = it.getBoundingClientRect();
+      it.style.setProperty('--f', Math.min(1, Math.max(0, (anchor - r.top) / r.height)));
+      it.classList.toggle('reached', anchor > r.top + r.height / 2);
+    });
+  }
+  function onFxScroll() {
+    if (ticking) return; ticking = true;
+    window.requestAnimationFrame(function () { ticking = false; updateFx(); });
+  }
+  function setupCount() {
+    if (countObs) countObs.disconnect();
+    var els = document.querySelectorAll('.stat-val');
+    if (!els.length || !('IntersectionObserver' in window) || !fxFlag('countup')) return;
+    countObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { countObs.unobserve(e.target); count(e.target); } });
+    }, { threshold: 0.5 });
+    els.forEach(function (el) { countObs.observe(el); });
+  }
+  function count(el) {
+    var to = parseFloat(el.getAttribute('data-to')), d = parseInt(el.getAttribute('data-dec'), 10) || 0, t0 = null;
+    if (isNaN(to)) return; el.textContent = fmt(0, d);
+    (function step(t) {
+      if (t0 === null) t0 = t;
+      var p = Math.min(1, (t - t0) / 1400);
+      el.textContent = fmt(to * (1 - Math.pow(1 - p, 3)), d);
+      if (p < 1) window.requestAnimationFrame(step);
+    })(performance.now());
   }
 
   /* ---------- Interaksi ---------- */
@@ -241,7 +307,11 @@
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'dark' ? '#0B1220' : '#F8FAFC');
   }
   function toggleTheme() {
-    var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    var h = document.documentElement, t = h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    if (h.classList.contains('fx-theme')) {
+      h.classList.add('theme-fade'); window.clearTimeout(fadeT);
+      fadeT = window.setTimeout(function () { h.classList.remove('theme-fade'); }, 700);
+    }
     applyTheme(t); try { localStorage.setItem('mj-theme', t); } catch (e) {}
   }
   function showToast(title, text) {
@@ -274,6 +344,9 @@
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('scroll', onFxScroll, { passive: true });
+  window.addEventListener('resize', onFxScroll);
+  if (reduce.addEventListener) reduce.addEventListener('change', function () { applyFx(false); updateFx(); });
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
   document.addEventListener('click', function (e) {
     var t = e.target; if (!t.closest) return;

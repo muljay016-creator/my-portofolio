@@ -1,10 +1,10 @@
-# Portofolio Mulya Jaya — v2 (dengan Panel Admin)
+# Portofolio Mulya Jaya — v3 (Panel Admin + Tampilan & Animasi)
 
 HTML, CSS, dan JavaScript murni. **Tanpa build, tanpa server.** Seluruh isi halaman disimpan di `content.js`
 dan diatur lewat `admin.html`, jadi menambah/mengubah teks, proyek, sertifikat, atau section baru tidak perlu menyentuh kode.
 
 ```
-portfolio-mulya-jaya-v2/
+portfolio-mulya-jaya-v3/
 ├── index.html      ← kerangka halaman
 ├── style.css       ← seluruh desain (terang + gelap)
 ├── script.js       ← mesin yang membangun halaman dari content.js
@@ -77,3 +77,21 @@ Kartu potret di desktop juga kini selebar 470px sesuai maksud desain (di v1 ia m
 - Perubahan butuh 1–2 menit; GitHub Pages kadang menyimpan cache hingga ±10 menit (tekan `Ctrl+Shift+R`).
 - Draf tersimpan per-browser. Gunakan browser yang sama, atau Unduh content.js sebagai cadangan.
 - `content.js` yang diterbitkan admin menghapus komentar `[GANTI]/[CEK]` (tidak memengaruhi tampilan).
+
+## 8. Baru di v3 — Tampilan & Animasi
+Semua diatur di **admin.html → Tampilan & Animasi** (langsung terlihat di pratinjau):
+
+| Fitur | Keterangan |
+|---|---|
+| Preset warna (1 klik) | **Biru** (bawaan), **Hijau Zamrud + Emas**, **Navy + Emas**, **Ungu** — masing-masing punya versi terang & gelap. |
+| Pola arabesque | Pola bintang segi-8 Islami yang sangat tipis di latar hero: Mati / Halus / Sedang. Warnanya mengikuti preset. |
+| Urutan masuk hero | Sapaan → nama → jabatan → perkenalan → tombol muncul berurutan, sekali saat halaman dibuka. |
+| Garis timeline tergambar | Garis dan titik di Education/Experience terisi mengikuti scroll. |
+| Progress bar | Garis tipis di paling atas yang menunjukkan posisi scroll. |
+| Hitung naik angka | Section baru **Highlights** (statistik): angka naik saat terlihat. Isi/ubah di *Highlights* pada admin. |
+| Transisi tema | Perpindahan terang ↔ gelap memudar halus. |
+| Reduce motion | Semua animasi di atas otomatis mati untuk pengunjung yang mengaktifkan "reduce motion" di perangkatnya. |
+
+Saklar utama **Aktifkan animasi** mematikan semuanya sekaligus; tiap animasi juga punya saklar sendiri.
+Section **Highlights** berisi data contoh dari riwayat Anda (18 Juz, 4+ tahun, dll.) — tandai `[CEK]` di `content.js`, sesuaikan dengan capaian Anda.
+Isi situs tetap disimpan di GitHub (`content.js`), tanpa database eksternal.

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  PORTOFOLIO MULYA JAYA — v2 (HTML/CSS/JS murni, isi diatur lewat content.js / admin.html)
+  PORTOFOLIO MULYA JAYA — v3 (HTML/CSS/JS murni, isi diatur lewat content.js / admin.html)
   Halaman ini hanya kerangka. Seluruh teks, data, dan susunan section ada di content.js.
   Ubah isi lewat admin.html. Cari [GANTI] / [CEK] di content.js, index.html, dan script.js.
 -->
@@ -37,12 +37,14 @@
             t = d === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : d;
           }
           document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.setAttribute('data-palette', (window.SITE_CONTENT && SITE_CONTENT.site && SITE_CONTENT.site.palette) || 'blue');
         } catch (e) {}
       })();
     </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Lewati ke konten utama</a>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"><span></span></div>
     <div class="app">
       <header class="site-header" id="site-header"></header>
       <main id="main"><noscript><p style="padding:140px 24px;text-align:center">Aktifkan JavaScript untuk melihat portofolio ini.</p></noscript></main>
