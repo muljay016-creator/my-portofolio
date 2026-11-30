@@ -1,4 +1,4 @@
-/* content.js — diterbitkan dari admin.html pada 30/11/2026, 13.24.42.
+/* content.js — diterbitkan dari admin.html pada 30/11/2026, 17.18.00.
    Boleh diedit manual, tetapi lebih aman lewat admin.html. */
 window.SITE_CONTENT = {
   "site": {
@@ -9,7 +9,9 @@ window.SITE_CONTENT = {
     "initials": "MJ",
     "defaultTheme": "auto",
     "favicon": "favicon.png",
-    "footerText": "© 2026 Mulya Jaya. Personal Portfolio."
+    "footerText": "© 2026 Mulya Jaya. Personal Portfolio.",
+    "palette": "purple",
+    "pattern": "off"
   },
   "nav": {
     "ctaLabel": "Let's Talk",
@@ -296,5 +298,10 @@ window.SITE_CONTENT = {
         "accessKey": ""
       }
     }
-  ]
+  ],
+  "fx": {
+    "timeline": true,
+    "progress": true,
+    "countup": true
+  }
 };
