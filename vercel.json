@@ -1,0 +1,9 @@
+{
+  "headers": [
+    { "source": "/admin.html", "headers": [
+      { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+      { "key": "Cache-Control", "value": "no-store" } ] },
+    { "source": "/content.js", "headers": [
+      { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" } ] }
+  ]
+}

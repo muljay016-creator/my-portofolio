@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+  PANEL ADMIN — mengatur seluruh isi portofolio tanpa menyentuh kode.
+  Cara kerja: perubahan disimpan sebagai DRAF di browser ini dan langsung tampil di pratinjau.
+  Agar tayang di situs: klik "Terbitkan" (otomatis commit content.js ke GitHub) atau
+  "Unduh content.js" lalu ganti file content.js di repository.
+  Halaman ini tidak bisa mengubah situs tanpa token GitHub Anda.
+-->
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Panel Admin — Portofolio</title>
+    <link rel="icon" href="favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="admin.css" />
+    <script src="content.js"></script>
+    <script src="icons.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-title"><strong>Panel Admin</strong><span id="status" class="chip">Memuat…</span></div>
+      <div class="top-actions">
+        <button class="btn" id="btn-preview" type="button"></button>
+        <button class="btn" id="btn-export" type="button"></button>
+        <button class="btn" id="btn-gh" type="button"></button>
+        <button class="btn primary" id="btn-publish" type="button"></button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <nav class="tabs" id="tabs" aria-label="Bagian yang diedit"></nav>
+      <main class="editor" id="editor"></main>
+      <aside class="preview" id="preview" aria-label="Pratinjau">
+        <div class="pv-bar">
+          <div class="seg" id="devices"></div>
+          <button class="btn sm pv-close" id="pv-close" type="button">Tutup</button>
+        </div>
+        <div class="pv-stage" id="pv-stage"><iframe id="frame" src="index.html?preview=1" title="Pratinjau situs"></iframe></div>
+      </aside>
+    </div>
+
+    <dialog id="gh-dialog">
+      <form method="dialog" id="gh-form">
+        <h2>Hubungkan GitHub</h2>
+        <p class="muted">Dipakai tombol <b>Terbitkan</b> dan unggah file. Gunakan <i>fine-grained token</i> yang hanya punya izin
+          <b>Contents: Read and write</b> pada repository portofolio ini.</p>
+        <div class="fld"><label>Username / organisasi GitHub</label><input id="gh-owner" autocomplete="off" placeholder="contoh: mulyajaya" /></div>
+        <div class="fld"><label>Nama repository</label><input id="gh-repo" autocomplete="off" placeholder="contoh: portfolio" /></div>
+        <div class="fld"><label>Branch</label><input id="gh-branch" autocomplete="off" value="main" /></div>
+        <div class="fld"><label>Token</label><input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_…" /></div>
+        <label class="switch"><input id="gh-remember" type="checkbox" /><span>Ingat token di perangkat ini (jangan aktifkan di komputer umum)</span></label>
+        <div class="dlg-actions">
+          <button class="btn" type="button" id="gh-clear">Hapus pengaturan</button>
+          <span class="grow"></span>
+          <button class="btn" type="button" id="gh-cancel">Batal</button>
+          <button class="btn primary" type="submit" id="gh-save">Simpan</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="snack" role="status" aria-live="polite"></div>
+    <script src="admin.js"></script>
+  </body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!--
+  PORTOFOLIO MULYA JAYA — v2 (HTML/CSS/JS murni, isi diatur lewat content.js / admin.html)
+  Halaman ini hanya kerangka. Seluruh teks, data, dan susunan section ada di content.js.
+  Ubah isi lewat admin.html. Cari [GANTI] / [CEK] di content.js, index.html, dan script.js.
+-->
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- [GANTI] Judul & deskripsi di bawah dipakai pencarian/pratinjau link (WhatsApp, LinkedIn) yang tidak menjalankan JavaScript.
+         Isi yang tampil di browser diambil dari content.js; samakan keduanya setelah mengubah judul/deskripsi di admin. -->
+    <title>Mulya Jaya — Portofolio | Pendidikan &amp; Pengembangan Digital</title>
+    <meta name="description" content="Portofolio Mulya Jaya — perjalanan profesional di bidang pendidikan, kepemimpinan asrama &amp; tahfidz, dan kemampuan digital." />
+    <meta name="theme-color" content="#F8FAFC" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Mulya Jaya — Portofolio" />
+    <meta property="og:description" content="Pendidikan &amp; Pengembangan Digital." />
+    <!-- [GANTI] Favicon: ganti file favicon.png (96x96) -->
+    <link rel="icon" href="favicon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+
+    <script src="content.js"></script>
+    <script src="icons.js"></script>
+    <script>
+      /* Tema ditentukan sebelum halaman tampil agar tidak berkedip */
+      (function () {
+        try {
+          var t = localStorage.getItem('mj-theme');
+          if (!t) {
+            var d = (window.SITE_CONTENT && SITE_CONTENT.site && SITE_CONTENT.site.defaultTheme) || 'auto';
+            t = d === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : d;
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Lewati ke konten utama</a>
+    <div class="app">
+      <header class="site-header" id="site-header"></header>
+      <main id="main"><noscript><p style="padding:140px 24px;text-align:center">Aktifkan JavaScript untuk melihat portofolio ini.</p></noscript></main>
+      <footer id="site-footer"></footer>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
